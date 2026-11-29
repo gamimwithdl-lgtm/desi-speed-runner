@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF8C1A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Desi Speed Runner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen">
+    <img src="./icon-192.png" alt="Desi Speed Runner" class="splash-icon" />
+    <div class="splash-title">DESI SPEED RUNNER</div>
+    <div style="font-size:12px;color:#94A3B8;font-weight:700;">DEORIA EDITION • LOADING 3D ENGINE</div>
+  </div>
+
+  <!-- Main Menu -->
+  <div id="screen-menu" class="screen menu-gradient">
+    <div class="top-bar">
+      <div class="chip-row">
+        <div class="chip">
+          <div class="chip-label">BEST SCORE</div>
+          <div id="menu-best-score" class="chip-val">0</div>
+        </div>
+        <div class="chip">
+          <div class="chip-label">BEST DIST</div>
+          <div id="menu-best-dist" class="chip-val" style="color:#00E5FF;">0m</div>
+        </div>
+      </div>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙</button>
+    </div>
+
+    <div class="title-lockup">
+      <div class="edition-pill">DEORIA EDITION</div>
+      <h1>DESI SPEED RUNNER</h1>
+    </div>
+
+    <div class="bottom-stack">
+      <div id="menu-active-pill" class="status-pill">Desi Batman • Indian Village</div>
+      <button id="btn-install-pwa" class="btn btn-install hidden">INSTALL APP ON HOME SCREEN</button>
+      <button id="btn-play" class="btn btn-primary">▶ PLAY NOW</button>
+      <div class="btn-row">
+        <button id="btn-characters" class="btn btn-secondary">CHARACTERS</button>
+        <button id="btn-maps" class="btn btn-secondary">SELECT MAP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character Selection -->
+  <div id="screen-characters" class="screen menu-gradient hidden">
+    <div class="top-bar">
+      <button id="btn-char-back" class="icon-btn" aria-label="Back">←</button>
+      <h2 style="font-size:20px;font-weight:900;">SELECT RUNNER</h2>
+      <div style="width:48px;"></div>
+    </div>
+
+    <div id="char-preview-drag" style="flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;">
+      <span style="font-size:11px;color:rgba(248,250,252,0.65);font-weight:700;">DRAG TO ROTATE 3D HERO</span>
+    </div>
+
+    <div class="bottom-stack">
+      <div id="character-cards" class="card-list"></div>
+      <button id="btn-char-play" class="btn btn-primary">RUN NOW</button>
+    </div>
+  </div>
+
+  <!-- Map Selection -->
+  <div id="screen-maps" class="screen hidden" style="background:rgba(11,17,32,0.92);">
+    <div class="top-bar">
+      <button id="btn-map-back" class="icon-btn" aria-label="Back">←</button>
+      <h2 style="font-size:20px;font-weight:900;">SELECT MAP</h2>
+      <div style="width:48px;"></div>
+    </div>
+
+    <div id="map-cards" class="card-list" style="margin-top:14px;flex:1;"></div>
+
+    <div class="bottom-stack" style="margin-top:12px;">
+      <button id="btn-map-play" class="btn btn-primary">PLAY SELECTED MAP</button>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="screen-hud" class="screen hidden" style="pointer-events:none;">
+    <div>
+      <div class="hud-top">
+        <div class="hud-box" style="display:flex;gap:14px;align-items:center;">
+          <div>
+            <div class="chip-label">SCORE</div>
+            <div id="hud-score" class="hud-score">0</div>
+          </div>
+          <div>
+            <div class="chip-label">DISTANCE</div>
+            <div id="hud-dist" class="hud-sub">0 m</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="hud-box" style="text-align:right;">
+            <div id="hud-speed" class="hud-sub">24 km/h</div>
+            <div id="hud-tier" class="chip-label" style="color:#FFB703;">EASY</div>
+          </div>
+          <button id="btn-pause" class="icon-btn" style="pointer-events:auto;" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+      <div id="hud-char-badge" class="status-pill" style="display:inline-block;margin-top:8px;font-size:11px;padding:5px 12px;">Desi Batman</div>
+    </div>
+
+    <div id="hud-banner" class="hud-banner hidden">देवरिया • DEORIA</div>
+
+    <div id="hud-hint" class="status-pill" style="font-size:11px;">SWIPE ← → LANE • ↑ JUMP • ↓ SLIDE</div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="text-align:center;font-weight:900;">GAME PAUSED</h2>
+      <button id="btn-resume" class="btn btn-primary">RESUME</button>
+      <button id="btn-pause-restart" class="btn btn-secondary">RESTART</button>
+      <button id="btn-pause-settings" class="btn btn-secondary">SETTINGS</button>
+      <button id="btn-pause-menu" class="btn btn-secondary">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="modal-gameover" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="gameover-record-badge" class="edition-pill hidden" style="align-self:center;">NEW RECORD!</div>
+      <h2 style="text-align:center;color:#FF4757;font-size:30px;font-weight:900;">WIPEOUT!</h2>
+      <div class="stat-panel">
+        <div class="stat-row"><span style="color:#94A3B8;">FINAL SCORE</span><span id="go-score" style="color:#FFD166;font-size:22px;">0</span></div>
+        <div class="stat-row"><span style="color:#94A3B8;">TOTAL DISTANCE</span><span id="go-dist" style="color:#00E5FF;font-size:20px;">0 m</span></div>
+        <div class="stat-row"><span style="color:#94A3B8;">BEST SCORE</span><span id="go-best" style="font-size:20px;">0</span></div>
+      </div>
+      <button id="btn-go-restart" class="btn btn-primary">RUN AGAIN</button>
+      <button id="btn-go-menu" class="btn btn-secondary">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="font-weight:900;">AUDIO &amp; GRAPHICS</h2>
+      <div>
+        <div class="stat-row"><span>Music Volume</span><span id="lbl-music-vol">65%</span></div>
+        <input id="rng-music" type="range" min="0" max="100" value="65" />
+      </div>
+      <div>
+        <div class="stat-row"><span>Sound Effects</span><span id="lbl-sfx-vol">85%</span></div>
+        <input id="rng-sfx" type="range" min="0" max="100" value="85" />
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:8px;">Graphics Quality</div>
+        <div class="quality-row">
+          <button class="quality-btn" data-q="low">Low</button>
+          <button class="quality-btn" data-q="medium">Medium</button>
+          <button class="quality-btn" data-q="high">High</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#94A3B8;background:#1E2B45;padding:10px;border-radius:12px;">
+        Swipe Left/Right to change lanes, Up to jump, Down to slide. Keyboard Arrows/WASD supported.
+      </div>
+      <button id="btn-settings-close" class="btn btn-primary">CLOSE</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
